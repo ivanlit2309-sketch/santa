@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Таємний Санта 🎅</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat&family=Marck+Script&family=Comfortaa:wght@400;700&family=Kurale&family=Playfair+Display&subset=cyrillic&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:Comfortaa,sans-serif;color:#fff;background:linear-gradient(#050b24,#0c1c4d 60%,#16306e) fixed;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0}#fx{z-index:99}
+main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:24px 14px 60px;text-align:center}
+h1{font:clamp(2.2rem,7vw,4rem)/1.1 'Marck Script',cursive;margin:.2em 0;text-shadow:0 0 18px #ffd86b99}
+.sub{opacity:.85;margin:0 0 20px}
+.btn{background:linear-gradient(#22c9a0,#0b7a5c 55%,#0a5440);border:3px solid #e8c14a;border-radius:16px;color:#fff;font:700 1rem Comfortaa,sans-serif;padding:.75em 1.5em;box-shadow:0 5px 0 #7a5a10,0 9px 16px #0007,inset 0 0 14px #6ffbd8aa;text-shadow:0 2px 2px #0006;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.15);transform:translateY(-2px)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #7a5a10,0 3px 6px #0007,inset 0 0 14px #6ffbd8aa}
+.big{font-size:1.2rem;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 5px 0 #7a5a10,0 0 26px #ffe27a,inset 0 0 14px #6ffbd8aa}}
+#stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}#stats span{background:#0b1e55b8;border:1.5px solid #d4bb86;border-radius:20px;padding:7px 18px;font-size:.9rem;box-shadow:0 0 14px #d4bb8644}#stats b{color:#ffe9a8;font-size:1.2rem}
+.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.15)}}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 14px;margin-top:40px}
+.sock{position:relative;aspect-ratio:2/3;background:none;border:0;padding:0;color:#fff;cursor:pointer;transform-origin:50% 0;animation:in .6s both,sway 5s ease-in-out infinite;transition:.2s}
+.sock:hover{transform:scale(1.07) rotate(-3deg);filter:drop-shadow(0 0 14px #ffe27a)}
+@keyframes in{from{opacity:0;transform:translateY(30px)}}
+@keyframes sway{50%{rotate:2.5deg}}
+.sock img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.nm{position:absolute;left:28%;right:14%;top:42%;font:700 .82rem/1.15 Comfortaa;text-shadow:0 1px 3px #000,0 0 6px #000;word-break:break-word}
+.gr{position:absolute;left:26%;right:30%;top:61%;font-size:.7rem;color:#ffe9a8;text-shadow:0 1px 3px #000}
+.sc{position:absolute;left:42%;right:12%;bottom:8%;background:#0b1e55e6;border-radius:20px;font-size:.85rem;padding:2px 0;border:1px solid #9cd3ff}
+.crown{position:absolute;top:-26px;left:50%;font-size:2.4rem;translate:-50% 0;filter:drop-shadow(0 0 10px gold);animation:bob 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes bob{50%{top:-36px;rotate:6deg}}
+.ov{position:fixed;inset:0;z-index:50;background:#020718cc;display:none;align-items:center;justify-content:center;padding:10px}
+.ov.on{display:flex}
+.win{position:relative;background:linear-gradient(#fbf5ec,#f4ebdd);color:#3b2418;border:3px solid #d4bb86;border-radius:18px;box-shadow:0 0 0 4px #f4e9cf,0 0 0 5px #d4bb86,0 20px 60px #000a;width:min(980px,100%);max-height:94vh;overflow:auto;padding:22px;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.win.sm{width:min(430px,100%)}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(30px)}}
+.x{position:absolute;top:-4px;right:-4px;width:38px;height:38px;border-radius:50%;border:2px solid #d4bb86;background:linear-gradient(#fffaf0,#efe0bd);color:#7b1e34;font-size:1.2rem;font-weight:700;cursor:pointer;z-index:2}
+.win h2{font:2rem 'Marck Script';margin:0 0 4px;color:#7b1e34}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media(max-width:720px){.cols{grid-template-columns:1fr}}
+.pane{background:#fffdfb;border:1.5px solid #e2d2ab;border-radius:12px;padding:12px}
+.inbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-height:60vh;overflow:auto}
+.mini{cursor:pointer;text-align:center;font-size:.7rem;transition:.2s;border-radius:10px;padding:4px}
+.mini:hover{background:#f7eedb;transform:scale(1.05)}
+.mini img,.eimg{width:100%;display:block}
+.like{background:#12306f;color:#fff;border:2px solid #7fc1ff;border-radius:20px;padding:3px 10px;font:inherit;cursor:pointer;transition:.15s}
+.like.on{background:#2f8bff;box-shadow:0 0 10px #8fd0ff}
+.like:active{transform:scale(.88)}
+label{display:block;font-weight:700;font-size:.85rem;margin:10px 0 4px}
+input[type=text],input[type=password],textarea{width:100%;border:1.5px solid #c9ad72;border-radius:10px;padding:10px;font:1rem Comfortaa;background:#fffefc;color:#3b2418}
+textarea{min-height:150px;resize:vertical;font-size:1.3rem;font-family:var(--f);color:var(--c)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opts input{position:absolute;opacity:0}
+.opts span{display:block;border:1.5px solid #c9ad72;border-radius:20px;padding:5px 12px;cursor:pointer;font-size:.9rem;background:#fffefc;transition:.15s}
+.opts input:checked+span{background:#f5e9c8;color:#7b1e34;border-color:#b8964f;box-shadow:0 0 0 2px #e9d9a8}
+.opts .ev{width:56px;padding:2px;border-radius:8px}.opts .ev img{width:100%;display:block}
+input[type=color]{appearance:none;-webkit-appearance:none;width:44px;height:44px;border:2px solid #c9ad72;border-radius:50%;padding:0;background:none;cursor:pointer;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.paper{background:#fffefa repeating-linear-gradient(#0000 0 33px,#efe5cf 33px 34px);border-radius:8px;padding:14px 18px;font-family:var(--f);color:var(--c);font-size:1.5rem;line-height:34px;white-space:pre-wrap;word-break:break-word;animation:in .6s both}
+.eimg{max-width:150px;margin:0 auto 8px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#0a5440;border:2px solid #e8c14a;border-radius:20px;padding:10px 20px;z-index:200;display:none}
+#mb h2{margin-bottom:8px}
+.mod details{background:#fffdfb;border:1.5px solid #e2d2ab;border-radius:12px;margin:8px 0;padding:8px 12px}
+.mod summary{cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:700}.mod summary span{flex:1}
+.lt{display:flex;gap:10px;align-items:flex-start;border-top:1px dashed #e2d2ab;padding:8px 0;font-size:.9rem}.lt p{flex:1;margin:0;white-space:pre-wrap;word-break:break-word}
+.del{background:#7b1e34;color:#fff;border:0;border-radius:10px;padding:5px 10px;cursor:pointer;font:inherit;font-size:.8rem}.del:hover{filter:brightness(1.25)}
+#demo{background:#7a3b00;padding:6px;font-size:.8rem;position:relative;z-index:2}
+</style></head><body>
+<canvas id="bg"></canvas><canvas id="fx"></canvas>
+<div id="demo" hidden>⚠️ Демо-режим: дані зберігаються лише у вашому браузері. Вставте ключі Firebase у index.html, щоб усі бачили одне й те саме.</div>
+<main>
+<h1>🎅 Таємний Санта 🎄</h1>
+<p class="sub">Створи шкарпетку, поклади в чужу таємний лист — і збирай ❄️!</p>
+<button class="btn big" id="mk">🧦 Створити шкарпетку</button>
+<div id="stats"><span id="s1">🧦 Створено <b>0</b> шкарпеток</span><span id="s2">💌 Надіслано <b>0</b> листів</span></div>
+<div id="grid"></div>
+</main>
+
+<div class="ov" id="o1"><div class="win sm"><button class="x" data-close>✕</button>
+<h2>Нова шкарпетка</h2>
+<label>Кому (Ім'я та Прізвище)</label><input type="text" id="fn" maxlength="40" placeholder="Іван Петренко">
+<label>Група (необов'язково)</label><input type="text" id="fg" maxlength="12" placeholder="1УМЛ">
+<div class="row"><button class="btn" id="fok">Повісити на галявину</button></div></div></div>
+
+<div class="ov" id="o2"><div class="win"><button class="x" data-close>✕</button>
+<h2 id="wt"></h2>
+<div class="cols">
+ <div class="pane"><b>📬 Листи (нові зверху)</b><div class="inbox" id="inbox" style="margin-top:8px"></div></div>
+ <div class="pane" id="right"></div>
+</div></div></div>
+<div class="ov" id="o3"><div class="win sm" id="mw"><button class="x" data-close>✕</button><div id="mb"></div></div></div>
+<div id="toast"></div>
+
+<script type="module">
+/* ====== 👇 ВСТАВТЕ СВОЇ КЛЮЧІ FIREBASE ТУТ 👇 ====== */
+const CFG = {
+  apiKey: "AIzaSyAwhv7nywTKR6PH82dISdwzQ0F4-FpxcJw",
+  authDomain: "santa-7301d.firebaseapp.com",
+  databaseURL: "https://santa-7301d-default-rtdb.europe-west1.firebasedatabase.app",   // https://....firebasedatabase.app
+  projectId: "santa-7301d",
+  appId: "1:904724634666:web:a429ad63fc3d4341b27753"
+};
+/* ====== 👆 ДАЛІ НІЧОГО МІНЯТИ НЕ ТРЕБА 👆 ====== */
+
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LIVE=/^https:\/\/.+firebase/.test(CFG.databaseURL);
+let DB;
+if(LIVE){
+  const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
+  const {initializeApp}=await import(B+'firebase-app.js'), m=await import(B+'firebase-database.js');
+  const app=initializeApp(CFG), d=m.getDatabase(app);
+  DB={add:(c,o)=>{const r=m.push(m.ref(d,c));return m.set(r,o).then(()=>r.key)},
+      put:(c,k,v)=>m.set(m.ref(d,c+'/'+k),v), del:(c,k)=>m.remove(m.ref(d,c+'/'+k)),
+      watch:(c,f)=>m.onValue(m.ref(d,c),s=>f(s.val()||{}))};
+}else{ // демо-режим без бази
+  $('demo').hidden=false;const ws=[],L=()=>JSON.parse(localStorage.santaDemo||'{}'),S=o=>{localStorage.santaDemo=JSON.stringify(o);ws.forEach(f=>f())};
+  DB={add:async(c,o)=>{const k='k'+Date.now()+Math.random().toString(36).slice(2,5),d=L();(d[c]??={})[k]=o;S(d);return k},
+      put:async(c,k,v)=>{const d=L();(d[c]??={})[k]=v;S(d)}, del:async(c,k)=>{const d=L();delete(d[c]||{})[k];S(d)},
+      watch:(c,f)=>{const g=()=>f(L()[c]||{});ws.push(g);g();addEventListener('storage',g)}};
+}
+const DEV=localStorage.santaDev||(localStorage.santaDev=Math.random().toString(36).slice(2,14));
+const FONTS=['Caveat','Marck Script','Comfortaa','Kurale','Playfair Display'];
+const HUES=[0,-25,70,150,230], FX=[['snow','❄️ Снігова буря'],['gold','🎆 Золотий салют'],['conf','🎉 Конфеті']];
+let ST={},LT={},LK={},cur=null,modOn=false;
+
+/* ---------- рейтинг ---------- */
+const cnt=()=>{const n={};for(const k in LK){const l=k.split(':')[0];n[l]=(n[l]||0)+1}return n};
+const likeBtn=(id,n)=>`<button class="like ${LK[id+':'+DEV]?'on':''}" data-l="${id}">❄️ <b>${n[id]||0}</b></button>`;
+const pl=(n,a,b,c)=>{const m=n%100,d=n%10;return m>10&&m<15?c:d==1?a:d>1&&d<5?b:c};
+const stat=(id,n,h)=>{const e=$(id);if(e.dataset.n==n)return;e.dataset.n=n;e.innerHTML=h.replace('#',`<b>${n}</b>`);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')};
+function render(){
+  const n=cnt(),sc={};
+  const a=Object.keys(ST).length,l=Object.keys(LT).length;
+  stat('s1',a,`🧦 Створено # ${pl(a,'шкарпетку','шкарпетки','шкарпеток')}`);
+  stat('s2',l,`💌 Надіслано # ${pl(l,'лист','листи','листів')}`);
+  for(const id in LT){const t=LT[id].to;sc[t]=(sc[t]||0)+(n[id]||0)}
+  const arr=Object.entries(ST).sort((a,b)=>(sc[b[0]]||0)-(sc[a[0]]||0)||b[1].createdAt-a[1].createdAt);
+  $('grid').innerHTML=arr.map(([id,s],i)=>`<button class="sock" data-s="${id}" style="animation-delay:${Math.min(i,12)*.05}s,${i%5*.4}s">
+   ${i==0&&sc[id]>0?'<span class="crown">👑</span>':''}<img src="sock.png" alt="">
+   <span class="nm">${esc(s.name)}</span>${s.group?`<span class="gr">${esc(s.group)}</span>`:''}<span class="sc">❄️ ${sc[id]||0}</span></button>`).join('')
+   ||'<p style="grid-column:1/-1;opacity:.8">Галявина порожня — створи першу шкарпетку! 🧦</p>';
+  if(cur&&ST[cur])inbox();
+  if(modOn)modPanel();
+}
+/* ---------- вікно шкарпетки ---------- */
+function inbox(){
+  const n=cnt(),ls=Object.entries(LT).filter(([,l])=>l.to==cur).sort((a,b)=>b[1].createdAt-a[1].createdAt);
+  $('inbox').innerHTML=ls.map(([id,l])=>`<div class="mini" data-r="${id}"><img src="env.png" style="filter:hue-rotate(${HUES[l.env]||0}deg)" alt="">
+   ${new Date(l.createdAt).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<br>${likeBtn(id,n)}</div>`).join('')||'<p style="font-size:.85rem">Листів ще немає. Напиши перший! 💌</p>';
+}
+function builder(){
+  $('right').innerHTML=`<b>✍️ Новий анонімний лист</b>
+  <textarea id="tx" maxlength="1200" placeholder="Твоє привітання…" style="--f:Caveat;--c:#7a1f1f"></textarea>
+  <label>Конверт</label><div class="opts">${HUES.map((h,i)=>`<label style="margin:0"><input type="radio" name="e" value="${i}" ${i?'':'checked'}><span class="ev"><img src="env.png" style="filter:hue-rotate(${h}deg)" alt=""></span></label>`).join('')}</div>
+  <label>Шрифт</label><div class="opts">${FONTS.map((f,i)=>`<label style="margin:0"><input type="radio" name="f" value="${i}" ${i?'':'checked'}><span style="font-family:'${f}';font-size:1.1rem">Привіт</span></label>`).join('')}</div>
+  <label>Колір тексту</label><input type="color" id="cl" value="#7a1f1f">
+  <label>Ефект при відкритті</label><div class="opts">${FX.map((f,i)=>`<label style="margin:0"><input type="radio" name="x" value="${f[0]}" ${i?'':'checked'}><span>${f[1]}</span></label>`).join('')}</div>
+  <div class="row"><button class="btn" id="send">💌 Надіслати анонімно</button></div>`;
+  const tx=$('tx'),pick=n=>document.querySelector(`[name=${n}]:checked`).value;
+  const st=()=>{tx.style.setProperty('--f',`'${FONTS[pick('f')]}'`);tx.style.setProperty('--c',$('cl').value)};
+  $('right').oninput=st;$('right').onchange=st;
+  $('send').onclick=async()=>{
+    const text=tx.value.trim();if(!text)return toast('Напиши хоч кілька слів 🙂');
+    await DB.add('letters',{to:cur,text,font:+pick('f'),color:$('cl').value,env:+pick('e'),fx:pick('x'),createdAt:Date.now()});
+    tx.value='';toast('Лист у шкарпетці! 🎁');
+  };
+}
+function read(id){
+  const l=LT[id];if(!l)return;
+  $('right').innerHTML=`<div class="paper" style="--f:'${FONTS[l.font]||FONTS[0]}';--c:${esc(l.color)}"><img class="eimg" src="env.png" style="filter:hue-rotate(${HUES[l.env]||0}deg)" alt="">${esc(l.text)}</div>
+  <div class="row">${likeBtn(id,cnt())}<button class="btn" id="nw">✍️ Написати новий лист</button></div>`;
+  $('nw').onclick=builder;burst(l.fx);
+}
+const open=id=>{cur=id;$('wt').textContent='🧦 '+ST[id].name+(ST[id].group?' · '+ST[id].group:'');$('o2').classList.add('on');inbox();builder()};
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
+
+/* ---------- модерація ---------- */
+const del=(c,k)=>DB.del(c,k).catch(()=>toast('Не вдалося видалити: перевірте правила Firebase'));
+const delL=id=>{del('letters',id);Object.keys(LK).filter(k=>k.startsWith(id+':')).forEach(k=>del('likes',k))};
+const dOpen=new Set();
+function modPanel(){
+  modOn=true;$('mw').className='win mod';
+  const n=cnt(),by={};for(const id in LT)(by[LT[id].to]??=[]).push(id);
+  const srt=a=>a.sort((x,y)=>LT[y].createdAt-LT[x].createdAt);
+  const lt=id=>{const l=LT[id];return `<div class="lt"><p>${esc(l.text)}<br><small>${new Date(l.createdAt).toLocaleString('uk-UA')} · ❄️ ${n[id]||0}</small></p><button class="del" data-dl="${id}">🗑 Лист</button></div>`};
+  const rows=Object.entries(ST).sort((a,b)=>b[1].createdAt-a[1].createdAt).map(([id,s])=>{const ls=srt(by[id]||[]);
+    return `<details data-d="${id}" ${dOpen.has(id)?'open':''}><summary><span>🧦 ${esc(s.name)}${s.group?' · '+esc(s.group):''} — 📬 ${ls.length}</span><button class="del" data-ds="${id}">🗑 Шкарпетку</button></summary>${ls.map(lt).join('')||'<p style="font-size:.85rem">Листів немає</p>'}</details>`}).join('');
+  const orph=srt(Object.keys(LT).filter(id=>!ST[LT[id].to]));
+  $('mb').innerHTML=`<h2>🛡️ Модерація</h2><p style="margin:0 0 8px;font-size:.85rem">Шкарпеток: ${Object.keys(ST).length} · Листів: ${Object.keys(LT).length}</p>${rows||'<p>Шкарпеток ще немає.</p>'}${orph.length?`<details data-d="orph" ${dOpen.has('orph')?'open':''}><summary><span>⚠️ Листи без шкарпетки (${orph.length})</span></summary>${orph.map(lt).join('')}</details>`:''}<div class="row"><button class="btn" id="mo">Закрити</button></div>`;
+  $('mo').onclick=()=>{modOn=false;$('o3').classList.remove('on')};
+}
+function modEnter(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));cur=null;modPanel();$('o3').classList.add('on')}
+document.addEventListener('toggle',e=>{const d=e.target.dataset&&e.target.dataset.d;if(d)e.target.open?dOpen.add(d):dOpen.delete(d)},true);
+let kb='',kt;
+addEventListener('keydown',e=>{ // Ctrl, потім по черзі 2, 3, 0, 9
+  if(e.key=='Control'){kb='';return}
+  if(!e.ctrlKey||!/^\d$/.test(e.key))return;
+  e.preventDefault();kb=(kb+e.key).slice(-4);clearTimeout(kt);kt=setTimeout(()=>kb='',3000);
+  if(kb=='2309'){kb='';modEnter()}
+});
+let tp=0,tt; // запасний вхід для телефона: 7 швидких тапів по заголовку
+document.querySelector('h1').onclick=()=>{tp++;clearTimeout(tt);tt=setTimeout(()=>tp=0,1500);if(tp>=7){tp=0;modEnter()}};
+
+/* ---------- події ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.closest('[data-close]')||t.classList.contains('ov')){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));modOn=false;cur=null;return}
+  const dl=t.closest('[data-dl]');if(dl){if(confirm('Видалити цей лист?'))delL(dl.dataset.dl);return}
+  const ds=t.closest('[data-ds]');if(ds){e.preventDefault();const id=ds.dataset.ds,ls=Object.keys(LT).filter(k=>LT[k].to==id);
+    if(confirm(`Видалити шкарпетку «${ST[id].name}» і всі її листи (${ls.length})?`)){ls.forEach(delL);del('stockings',id)}return}
+  const lk=t.closest('.like');
+  if(lk){e.stopPropagation();const k=lk.dataset.l+':'+DEV;if(LK[k])await DB.del('likes',k);else await DB.put('likes',k,true);
+    const r=document.querySelector('#right .paper');if(r&&$('right').contains(lk))render();return}
+  const s=t.closest('.sock');if(s)return open(s.dataset.s);
+  const m=t.closest('.mini');if(m)read(m.dataset.r);
+});
+$('mk').onclick=()=>{$('o1').classList.add('on');$('fn').focus()};
+$('fok').onclick=async()=>{
+  const name=$('fn').value.trim().replace(/\s+/g,' '),group=$('fg').value.trim();
+  if(name.length<2)return toast('Введи Ім\'я та Прізвище');
+  await DB.add('stockings',{name,group,createdAt:Date.now()});
+  $('fn').value=$('fg').value='';$('o1').classList.remove('on');toast('Шкарпетку повішено! 🧦');
+};
+DB.watch('stockings',v=>{ST=v;render()});
+DB.watch('letters',v=>{LT=v;render()});
+DB.watch('likes',v=>{LK=v;render();const r=document.querySelector('#right .like');if(r)document.querySelector('#right .like').outerHTML=likeBtn(r.dataset.l,cnt())});
+
+/* ---------- зорі та сніг ---------- */
+const bg=$('bg'),b=bg.getContext('2d'),fx=$('fx'),c=fx.getContext('2d');
+let stars=[],flk=[],P=[];
+const sz=()=>{for(const k of[bg,fx]){k.width=innerWidth;k.height=innerHeight}
+  stars=Array.from({length:130},()=>({x:Math.random()*bg.width,y:Math.random()*bg.height*.7,r:Math.random()*1.5+.3,p:Math.random()*6}));
+  flk=Array.from({length:Math.min(110,innerWidth/8)},()=>({x:Math.random()*bg.width,y:Math.random()*bg.height,r:Math.random()*2.6+.8,v:Math.random()+.4,p:Math.random()*6}))};
+sz();addEventListener('resize',sz);
+(function loop(t){
+  b.clearRect(0,0,bg.width,bg.height);
+  for(const s of stars){b.globalAlpha=.4+.6*Math.abs(Math.sin(t/900+s.p));b.fillStyle='#fff';b.beginPath();b.arc(s.x,s.y,s.r,0,7);b.fill()}
+  b.globalAlpha=.85;for(const f of flk){f.y+=f.v;f.x+=Math.sin(t/1500+f.p)*.4;if(f.y>bg.height){f.y=-5;f.x=Math.random()*bg.width}b.beginPath();b.arc(f.x,f.y,f.r,0,7);b.fill()}
+  /* ефекти */
+  c.clearRect(0,0,fx.width,fx.height);
+  P=P.filter(p=>p.l>0&&p.y<fx.height+30);
+  for(const p of P){p.l--;p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.a+=p.w;c.globalAlpha=Math.min(1,p.l/30);c.fillStyle=p.c;c.save();c.translate(p.x,p.y);c.rotate(p.a);
+    p.rect?c.fillRect(-p.r,-p.r/2,p.r*2,p.r):(c.beginPath(),c.arc(0,0,p.r,0,7),c.fill());c.restore()}
+  requestAnimationFrame(loop)})(0);
+const R=(a,z)=>a+Math.random()*(z-a);
+function burst(type){
+  const W=fx.width,H=fx.height;
+  if(type=='snow')for(let i=0;i<320;i++)P.push({x:R(-100,W),y:R(-H,0),vx:R(2,7),vy:R(3,9),g:0,r:R(2,5),c:'#fff',l:240,a:0,w:0});
+  if(type=='conf')for(let i=0;i<220;i++)P.push({x:R(0,W),y:R(-H*.6,0),vx:R(-2,2),vy:R(2,6),g:.03,r:R(4,8),rect:1,c:`hsl(${R(0,360)},90%,60%)`,l:300,a:R(0,6),w:R(-.2,.2)});
+  if(type=='gold')for(let k=0;k<7;k++)setTimeout(()=>{const x=R(W*.15,W*.85),y=R(H*.15,H*.5);
+    for(let i=0;i<70;i++){const a=R(0,6.3),s=R(1,6);P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:.05,r:R(1.5,3.2),c:`hsl(${R(38,52)},100%,${R(55,75)}%)`,l:90,a:0,w:0})}},k*320);
+}
+</script></body></html>
